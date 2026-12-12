@@ -1,58 +1,68 @@
-# WashMate — Website Layanan Laundry
+# WashMate PBO — Sistem Pengelolaan Laundry
 
-WashMate adalah aplikasi pemesanan laundry online berbasis PHP dan MySQL. Struktur proyek dirapikan menggunakan pemisahan tanggung jawab seperti pola MVC sederhana, mengikuti referensi struktur proyek SiKlinik.
+WashMate adalah aplikasi web pengelolaan laundry berbasis PHP 8, MySQL/MariaDB, dan OOP. Aplikasi memiliki dua jenis akun: **Admin** dan **Pelanggan**.
+
+## Fitur
+
+### Pelanggan
+- Registrasi akun dan login.
+- Melihat layanan laundry.
+- Membuat pesanan menggunakan data akun.
+- Memilih layanan antar-jemput dan metode pembayaran (QRIS masih simulasi).
+- Melihat riwayat dan status pesanan sendiri.
+
+### Admin
+- Login admin.
+- Dashboard ringkasan pesanan dan pelanggan.
+- Melihat semua pesanan pelanggan.
+- Memperbarui status pesanan dan memberi catatan.
+- Melihat daftar pelanggan.
+- Menambah dan menghapus layanan.
 
 ## Struktur Folder
 
 ```text
-WashMate/
-├── config/
-│   └── config.php
+WashMate_MVC/
 ├── app/
 │   ├── classes/       # Class OOP: Pesanan, LayananLaundry, Pembayaran
-│   ├── controllers/   # Pengatur proses pemesanan dan cek status
-│   ├── models/        # Interaksi data dengan database
-│   ├── views/         # Halaman aplikasi
-│   │   └── layout/    # Header dan footer
+│   ├── controllers/   # Proses autentikasi, pesanan, dan admin
+│   ├── models/        # Query database
+│   ├── views/         # Halaman pelanggan, admin, login, dan registrasi
 │   ├── db.php
 │   └── helpers.php
-├── database/
-│   └── washmate.sql
+├── config/config.php
+├── database/washmate.sql
 └── public/
-    ├── assets/
-    │   ├── css/
-    │   ├── img/
-    │   └── js/
+    ├── assets/css/
+    ├── assets/js/
     └── index.php
 ```
 
-## Konsep OOP
+## Konsep OOP yang ditunjukkan
 
-- **Encapsulation:** class `Pesanan` menyimpan atribut `private` dan menyediakan method publik untuk mengambil nama serta menghitung total.
+- **Encapsulation:** atribut pada class `Pesanan` dan `LayananLaundry` dibuat `private`, sedangkan akses dilakukan melalui method publik.
 - **Inheritance:** `PembayaranTunai` dan `PembayaranQRIS` mewarisi class abstrak `Pembayaran`.
-- **Polymorphism:** kedua class pembayaran mengimplementasikan method `prosesPembayaran()` dengan perilaku masing-masing.
+- **Polymorphism:** kedua class pembayaran mengimplementasikan `prosesPembayaran()` dengan perilaku yang berbeda.
 
-## Fitur
+## Cara Menjalankan di XAMPP
 
-- Beranda WashMate.
-- Informasi layanan dan tarif laundry.
-- Kalkulator estimasi biaya.
-- Form pemesanan dan penyimpanan ke MySQL.
-- Kode pesanan otomatis (WM001, WM002, dan seterusnya).
-- Pilihan pembayaran tunai dan QRIS simulasi.
-- Pelacakan status pesanan.
+1. Ekstrak folder `WashMate_MVC` ke `C:\xampp\htdocs\`.
+2. Jalankan Apache dan MySQL di XAMPP.
+3. Buka `http://localhost/phpmyadmin`.
+4. Pilih **Import** dari halaman utama phpMyAdmin, lalu impor `database/washmate.sql`. File akan membuat/menggunakan database `washmate`.
+5. Periksa `config/config.php`. Default XAMPP: host `localhost`, user `root`, password kosong, database `washmate`.
+6. Buka `http://localhost/WashMate_MVC/public/`.
 
-## Cara Menjalankan
+## Akun demo admin
 
-1. Ekstrak ZIP, lalu letakkan folder `WashMate_MVC` di dalam `htdocs` (boleh rename menjadi `WashMate`).
-2. Jalankan Apache dan MySQL melalui XAMPP.
-3. Buka phpMyAdmin.
-4. Buat database bernama `washmate`.
-5. Impor `database/washmate.sql`.
-6. Periksa konfigurasi database di `config/config.php`.
-7. Jika nama folder tetap `WashMate_MVC`, buka `http://localhost/WashMate_MVC/public/`. Jika folder diubah menjadi `WashMate`, buka `http://localhost/WashMate/public/`.
+- Email: `admin@washmate.test`
+- Password: `Admin123!`
 
-## Catatan
+Akun admin demo dibuat otomatis ketika aplikasi pertama kali dibuka. Untuk demo lokal perkuliahan, ganti password sebelum aplikasi digunakan secara publik. Registrasi melalui aplikasi hanya membuat akun pelanggan.
 
-- QRIS pada aplikasi ini hanya simulasi pembelajaran, bukan pembayaran sungguhan.
-- Aplikasi membutuhkan PHP 8 atau lebih baru dan ekstensi MySQLi.
+## Catatan penting
+
+- Pastikan nama database untuk UAS PBO adalah `washmate`. Database tugas lain `db_washmate` tidak disentuh.
+- QRIS pada aplikasi ini merupakan simulasi, bukan pembayaran sungguhan.
+- Proyek ini ditujukan untuk demonstrasi pembelajaran. Sebelum deployment publik, perlu tambahan hardening keamanan, validasi operasional, dan pengaturan kredensial.
+- Jika sebelumnya sudah ada tabel `pesanan` dari template lama, file SQL mencoba menambahkan kolom kompatibilitas yang diperlukan. Sebaiknya ekspor/backup database sebelum impor ulang.

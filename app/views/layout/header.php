@@ -1,25 +1,26 @@
-<!DOCTYPE html>
+<?php $user = current_user(); $pageTitle = $pageTitle ?? 'WashMate'; $flash = get_flash(); ?>
+<!doctype html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="WashMate, layanan pemesanan laundry online.">
-    <title>WashMate | Laundry Online</title>
-    <link rel="stylesheet" href="assets/css/style.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title><?= e($pageTitle) ?> | WashMate</title>
+<link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>">
 </head>
 <body>
-    <button id="tombol-menu" aria-label="Buka menu"
-        aria-expanded="false" aria-controls="menu-samping">☰</button>
-
-    <header id="menu-samping" hidden>
-        <a href="index.php?page=beranda">WashMate.</a>
-        <nav aria-label="Menu utama">
-            <a href="index.php?page=beranda" data-page="beranda">Beranda</a>
-            <a href="index.php?page=layanan" data-page="layanan">Layanan &amp; Harga</a>
-            <a href="index.php?page=pemesanan" data-page="pemesanan">Pemesanan Laundry</a>
-            <a href="index.php?page=jadwal" data-page="jadwal">Jadwal Buka</a>
-            <a href="index.php?page=status" data-page="status">Cek Status Pemesanan</a>
-        </nav>
-    </header>
-
-    <main id="konten-utama">
+<header class="topbar">
+  <a class="brand" href="<?= e(url('index.php?page=' . ($user ? ($user['role'] === 'admin' ? 'admin' : 'customer') : 'welcome'))) ?>"><span class="brand-mark">W</span><span>Wash<span>Mate</span><small>LAUNDRY CARE</small></span></a>
+  <button class="menu-toggle" type="button" aria-label="Buka navigasi" data-menu-toggle>☰</button>
+  <nav class="nav" data-nav>
+  <?php if (!$user): ?>
+    <a href="<?= e(url('index.php?page=welcome')) ?>">Beranda</a><a href="<?= e(url('index.php?page=services')) ?>">Layanan</a><a class="nav-login" href="<?= e(url('index.php?page=login&role=pelanggan')) ?>">Masuk</a>
+  <?php elseif ($user['role'] === 'admin'): ?>
+    <a href="<?= e(url('index.php?page=admin')) ?>">Dashboard</a><a href="<?= e(url('index.php?page=admin_orders')) ?>">Pesanan</a><a href="<?= e(url('index.php?page=admin_customers')) ?>">Pelanggan</a><a href="<?= e(url('index.php?page=admin_services')) ?>">Layanan</a>
+    <form method="post" action="<?= e(url('index.php?action=auth')) ?>" class="nav-logout"><?= csrf_field() ?><input type="hidden" name="action" value="logout"><button>Keluar</button></form>
+  <?php else: ?>
+    <a href="<?= e(url('index.php?page=customer')) ?>">Beranda</a><a href="<?= e(url('index.php?page=services')) ?>">Layanan</a><a href="<?= e(url('index.php?page=order')) ?>">Pesan Laundry</a><a href="<?= e(url('index.php?page=my_orders')) ?>">Pesanan Saya</a>
+    <form method="post" action="<?= e(url('index.php?action=auth')) ?>" class="nav-logout"><?= csrf_field() ?><input type="hidden" name="action" value="logout"><button>Keluar</button></form>
+  <?php endif; ?>
+  </nav>
+</header>
+<main class="container">
+<?php if ($flash): ?><div class="alert alert-<?= e($flash['type']) ?>" role="status"><?= e($flash['message']) ?></div><?php endif; ?>

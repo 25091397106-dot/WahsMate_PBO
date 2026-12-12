@@ -1,72 +1,57 @@
--- phpMyAdmin SQL Dump
--- version 5.2.1
--- https://www.phpmyadmin.net/
---
--- Host: 127.0.0.1
--- Generation Time: Oct 26, 2026 at 04:27 PM
--- Server version: 10.4.32-MariaDB-log
--- PHP Version: 8.2.12
+-- WashMate PBO: database setup and schema
+-- Import file ini melalui phpMyAdmin. Database washmate dibuat otomatis.
+CREATE DATABASE IF NOT EXISTS `washmate` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE `washmate`;
 
-SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
-START TRANSACTION;
-SET time_zone = "+00:00";
+CREATE TABLE IF NOT EXISTS users (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  nama VARCHAR(100) NOT NULL,
+  email VARCHAR(150) NOT NULL,
+  telepon VARCHAR(20) NOT NULL,
+  password VARCHAR(255) NOT NULL,
+  role ENUM('admin','pelanggan') NOT NULL DEFAULT 'pelanggan',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id), UNIQUE KEY uq_users_email (email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS layanan (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  kode VARCHAR(40) NOT NULL,
+  nama VARCHAR(100) NOT NULL,
+  harga INT NOT NULL,
+  deskripsi VARCHAR(255) DEFAULT NULL,
+  aktif TINYINT(1) NOT NULL DEFAULT 1,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id), UNIQUE KEY uq_layanan_kode (kode)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
-/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
-/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!40101 SET NAMES utf8mb4 */;
+INSERT IGNORE INTO layanan (kode, nama, harga, deskripsi, aktif) VALUES
+('cuci_setrika', 'Cuci Setrika', 7000, 'Pakaian dicuci dan disetrika hingga rapi.', 1),
+('cuci_kering', 'Cuci Kering', 5000, 'Pakaian dicuci dan dikeringkan.', 1),
+('setrika', 'Setrika Saja', 4000, 'Pakaian disetrika agar siap digunakan.', 1);
 
---
--- Database: `washmate`
---
+CREATE TABLE IF NOT EXISTS pesanan (
+  id INT NOT NULL AUTO_INCREMENT,
+  user_id INT UNSIGNED DEFAULT NULL,
+  kode_pesanan VARCHAR(20) DEFAULT NULL,
+  nama VARCHAR(100) NOT NULL,
+  telepon VARCHAR(20) NOT NULL,
+  layanan VARCHAR(40) NOT NULL,
+  berat DECIMAL(5,1) NOT NULL,
+  jemput TINYINT(1) NOT NULL DEFAULT 0,
+  alamat TEXT DEFAULT NULL,
+  pembayaran VARCHAR(20) DEFAULT NULL,
+  total INT DEFAULT NULL,
+  status VARCHAR(50) NOT NULL DEFAULT 'Pesanan diterima',
+  catatan_admin TEXT DEFAULT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id), UNIQUE KEY uq_pesanan_kode (kode_pesanan), KEY idx_pesanan_user (user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- --------------------------------------------------------
-
---
--- Table structure for table `pesanan`
---
-
-CREATE TABLE `pesanan` (
-  `id` int(11) NOT NULL,
-  `kode_pesanan` varchar(20) DEFAULT NULL,
-  `nama` varchar(100) NOT NULL,
-  `telepon` varchar(15) NOT NULL,
-  `layanan` varchar(30) NOT NULL,
-  `berat` decimal(5,1) NOT NULL,
-  `jemput` tinyint(4) DEFAULT 0,
-  `alamat` text DEFAULT NULL,
-  `pembayaran` varchar(20) DEFAULT NULL,
-  `total` int(11) DEFAULT NULL,
-  `status` varchar(50) DEFAULT 'Pesanan diterima'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `pesanan`
---
-
---
--- Indexes for dumped tables
---
-
---
--- Indexes for table `pesanan`
---
-ALTER TABLE `pesanan`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `kode_pesanan` (`kode_pesanan`);
-
---
--- AUTO_INCREMENT for dumped tables
---
-
---
--- AUTO_INCREMENT for table `pesanan`
---
-ALTER TABLE `pesanan`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=24;
-COMMIT;
-
-/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
-/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+-- Kompatibilitas untuk tabel pesanan lama dari template sebelumnya.
+-- Jika tabel pesanan sudah ada, tambahkan kolom yang belum tersedia.
+ALTER TABLE pesanan ADD COLUMN IF NOT EXISTS user_id INT UNSIGNED DEFAULT NULL AFTER id;
+ALTER TABLE pesanan ADD COLUMN IF NOT EXISTS catatan_admin TEXT DEFAULT NULL AFTER status;
+ALTER TABLE pesanan ADD COLUMN IF NOT EXISTS created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE pesanan ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP;

@@ -1,4 +1,3 @@
-
 <?php
 require_once __DIR__ . '/../models/OrderModel.php';
 require_once __DIR__ . '/../models/ServiceModel.php';
@@ -64,7 +63,7 @@ $statusDescriptions = [
         </div>
     </section>
 
-<section class="customer-section">
+    <section class="customer-section">
 
     <div class="customer-section-heading">
         <div>
@@ -97,20 +96,19 @@ $statusDescriptions = [
 
             <h3>Call Center Laundry</h3>
 
-            <p>Hubungi kami jika ada pertanyaan
-            seputar layanan laundry.</p>
+            <p>Ada pertanyaan seputar layanan laundry?
+                Hubungi kami melalui WhatsApp.</p>
 
-            <strong style="font-size: 23px;">
-                085123456789
-            </strong>
+            <strong>08xx-xxxx-xxxx</strong>
 
             <a href="https://wa.me/6285123456789"
-            target="_blank"
-            rel="noopener noreferrer"
+                target="_blank"
+                rel="noopener noreferrer"
             class="customer-btn customer-btn-primary">
-                Hubungi via WhatsApp
+                Hubungi Kami
             </a>
         </div>
+
     </div>
 </section>
 
@@ -152,72 +150,6 @@ $statusDescriptions = [
             <?php endforeach; ?>
 
         </div>
-    </section>
-
-    <section class="customer-section customer-recent-section">
-        <div class="customer-section-heading">
-            <div>
-                <span class="customer-eyebrow">RECENT ACTIVITY</span>
-                <h2>Pesanan terakhirmu</h2>
-                <p>Lihat perkembangan laundry yang sedang kamu pesan.</p>
-            </div>
-
-            <a href="<?= e(url('index.php?page=my_orders')) ?>"
-               class="customer-see-all">
-                Lihat semua →
-            </a>
-        </div>
-
-        <?php if (!$orders): ?>
-
-            <div class="customer-empty">
-                <span>🧺</span>
-                <h3>Belum ada pesanan</h3>
-                <p>Yuk, buat pesanan laundry pertamamu!</p>
-
-                <a href="<?= e(url('index.php?page=order')) ?>"
-                   class="customer-btn customer-btn-primary">
-                    Pesan Sekarang
-                </a>
-            </div>
-
-        <?php else: ?>
-
-            <div class="customer-order-list">
-
-                <?php foreach ($orders as $o): ?>
-                    <?php
-                    $status = $o['status'] ?? 'Pesanan diterima';
-                    $description = $statusDescriptions[$status]
-                        ?? 'Status pesanan sedang diperbarui.';
-                    ?>
-
-                    <article class="customer-order-item">
-                        <div class="customer-order-icon">🧺</div>
-
-                        <div class="customer-order-info">
-                            <strong><?= e($o['kode_pesanan']) ?></strong>
-                            <span><?= e(ucwords(str_replace('_', ' ', $o['layanan']))) ?></span>
-                            <small><?= e(format_tanggal($o['created_at'] ?? null)) ?></small>
-                        </div>
-
-                        <div class="customer-order-status">
-                            <span class="customer-status-pill">
-                                <?= e($status) ?>
-                            </span>
-                            <small><?= e($description) ?></small>
-                        </div>
-
-                        <strong class="customer-order-price">
-                            <?= e(rupiah($o['total'])) ?>
-                        </strong>
-                    </article>
-
-                <?php endforeach; ?>
-
-            </div>
-
-        <?php endif; ?>
     </section>
 
     <section class="customer-promo">
